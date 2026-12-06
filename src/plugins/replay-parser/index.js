@@ -10,7 +10,8 @@ export function load({ logger, clipboard, elements, addButton }) {
       if (elements.playerVue.liveType === 'live') {
         return JSON.parse(elements.playerVue.liveUrl.replace('mutli-rate: ', ''))[0].url;
       } else {
-        return document.querySelector('#cmc_player_video').src;
+        const $video = elements.player?.querySelector('#cmc_player_video') || document.querySelector('#cmc_player_video');
+        return $video?.src || elements.courseVue?.$data?.videoUrl || null;
       }
     } catch (err) {
       // logger.error(err);

@@ -10,8 +10,31 @@ export const options = {
   'auto-remove': true,
 };
 
+function formatSeconds(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
 function getPPTList(elements) {
-  return Array.from(elements.courseVue.$data.pptList);
+  const data = elements.courseVue?.$data;
+  if (!data) {
+    return [];
+  }
+  if (Array.isArray(data.pptList)) {
+    return Array.from(data.pptList);
+  }
+  if (Array.isArray(data.PPTList)) {
+    return Array.from(data.PPTList).map((item) => ({
+      ...item,
+      imgSrc: item.imgSrc || item.pptimgurl || '',
+      s_imgSrc: item.s_imgSrc || item.pptthumb || item.pptimgurl || '',
+      switchTime: item.switchTime || formatSeconds(item.created_sec ?? item.created ?? 0),
+    }));
+  }
+  return [];
 }
 
 function autoRemoveFilter(pptList) {
@@ -26,22 +49,19 @@ function autoRemoveFilter(pptList) {
   return result;
 }
 
-export function check({ elements }) {
-  return getPPTList(elements).length > 0;
-}
-
-export function load({ logger, elements, addButton, loadScript }, options) {
+function normalizePPTList(elements, logger) {
   let pptList = getPPTList(elements)
     .map((item) => {
       // Convert vue object to normal object
       return {
         ...item,
-        ppt: { ...item.ppt },
+        ppt: item.ppt ? { ...item.ppt } : undefined,
       };
     })
+    .filter((ppt) => !!ppt.imgSrc)
     .map((ppt) => {
       ppt.imgSrc = ppt.imgSrc.replace('http://', 'https://');
-      ppt.s_imgSrc = ppt.s_imgSrc.replace('http://', 'https://');
+      ppt.s_imgSrc = (ppt.s_imgSrc || ppt.imgSrc).replace('http://', 'https://');
       return ppt;
     });
   logger.debug(`PPT下载(共${pptList.length}个):`, pptList[0]);
@@ -51,8 +71,34 @@ export function load({ logger, elements, addButton, loadScript }, options) {
     pptList = autoRemoveFilter(pptList);
     logger.debug(`删除同一秒内的PPT后(共${pptList.length}个):`, pptList[0]);
   }
+  return pptList;
+}
+
+async function ensureAllPPTLoaded(elements, setStatus) {
+  const courseVue = elements.courseVue;
+  if (
+    elements.type === 'interactivemeta' &&
+    courseVue?.PPTParams &&
+    Array.isArray(courseVue.PPTList) &&
+    courseVue.PPTList.length < courseVue.PPTParams.total &&
+    typeof courseVue.loadNextPPT === 'function'
+  ) {
+    setStatus('加载完整课件列表');
+    await courseVue.loadNextPPT();
+  }
+}
+
+export function check({ elements }) {
+  return getPPTList(elements).length > 0;
+}
+
+export function load({ logger, elements, addButton, loadScript }, options) {
+  let pptList = normalizePPTList(elements, logger);
 
   addButton(1.1, '打包下载', async ({ setStatus }) => {
+    await ensureAllPPTLoaded(elements, setStatus);
+    pptList = normalizePPTList(elements, logger);
+
     setStatus('加载JSZip库');
     loadScript('jszip.min.js');
     const zip = new JSZip();
@@ -82,6 +128,9 @@ export function load({ logger, elements, addButton, loadScript }, options) {
   });
 
   addButton(1.2, '导出为PDF', async ({ setStatus }) => {
+    await ensureAllPPTLoaded(elements, setStatus);
+    pptList = normalizePPTList(elements, logger);
+
     let html = '';
     let counter = 0;
     let total = pptList.length;

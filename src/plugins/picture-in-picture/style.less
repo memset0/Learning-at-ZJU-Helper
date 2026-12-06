@@ -10,6 +10,9 @@
   margin-right: 10px;
   order: 2;
   opacity: 0.75;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
 
   > .svg-icon {
     fill: white;
@@ -20,6 +23,142 @@
 
   &:hover > .svg-icon {
     fill: rgb(36, 142, 241);
+  }
+}
+
+.ppt-container .contrl .jump {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  white-space: nowrap;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+
+    > img {
+      vertical-align: middle;
+    }
+  }
+}
+
+.ppt-container .contrl .pip-btn {
+  margin-left: 16px;
+  margin-right: 0;
+  order: 0;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.pip-window-interactive {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000 !important;
+  color: #fff !important;
+  overflow: hidden !important;
+
+  > .ppt-container {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 1 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    aspect-ratio: auto !important;
+    background: #000 !important;
+    color: #fff !important;
+    display: block !important;
+
+    > .ppt {
+      width: 100% !important;
+      height: 100% !important;
+      aspect-ratio: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+
+      > img {
+        width: auto !important;
+        height: auto !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+      }
+    }
+
+    > .slider {
+      display: none !important;
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 42px !important;
+      z-index: 20 !important;
+      padding: 6px 14px !important;
+      box-sizing: border-box !important;
+      background: rgba(0, 0, 0, 0.75) !important;
+
+      .el-slider__runway {
+        margin: 4px 0 !important;
+      }
+    }
+
+    > .contrl {
+      display: none !important;
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 20 !important;
+      height: 42px !important;
+      padding: 0 14px !important;
+      box-sizing: border-box !important;
+      background: rgba(0, 0, 0, 0.75) !important;
+      color: #fff !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+
+      .turn {
+        margin-left: 0 !important;
+        font-size: 14px !important;
+        line-height: 1 !important;
+        color: #fff !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+
+      .jump {
+        margin: 0 !important;
+        height: auto !important;
+        line-height: 1 !important;
+        font-size: 13px !important;
+        color: #fff !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+
+        > span {
+          margin-left: 0 !important;
+          color: #fff !important;
+          font-size: 13px !important;
+          line-height: 1 !important;
+        }
+      }
+    }
+
+    &:hover > .slider {
+      display: block !important;
+    }
+
+    &:hover > .contrl {
+      display: flex !important;
+    }
   }
 }
 

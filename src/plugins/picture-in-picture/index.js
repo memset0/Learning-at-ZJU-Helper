@@ -4,8 +4,8 @@ export const name = '播放器画中画';
 export const required = ['builtin-video-pages'];
 export const namespace = '智云课堂';
 
-function getVideoWrapper(document) {
-  const $wrapper = document.querySelector('.control-bottom .control-right');
+function getVideoWrapper(document, elements) {
+  const $wrapper = elements?.player?.querySelector('.control-bottom .control-right') || document.querySelector('.control-bottom .control-right');
   if (!$wrapper) {
     return null;
   }
@@ -26,6 +26,10 @@ function getPPTWrapper(document) {
   return $wrapper;
 }
 
+function getInteractivePPTWrapper(document) {
+  return document.querySelector('#playWrapper .ppt-container .contrl .jump') || document.querySelector('#playWrapper .ppt-container .contrl');
+}
+
 function getHook(document) {
   const $wrapper = document.querySelector('.change-item');
   if (!$wrapper) {
@@ -40,6 +44,7 @@ function getHook(document) {
 function createButton() {
   const $button = document.createElement('div');
   $button.className = 'pip-btn';
+  $button.title = '画中画';
   $button.innerHTML = '<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M38 14H22v12h16V14zm4-8H6c-2.21 0-4 1.79-4 4v28c0 2.21 1.79 3.96 4 3.96h36c2.21 0 4-1.76 4-3.96V10c0-2.21-1.79-4-4-4zm0 32.03H6V9.97h36v28.06z"></path></svg>';
   return $button;
 }
@@ -78,7 +83,11 @@ async function openPIP() {
   return pipWindow;
 }
 
-export function check({ document }) {
+export function check({ document, logger, elements }) {
+  if (elements?.type === 'interactivemeta') {
+    return !!getVideoWrapper(document, elements);
+  }
+
   let PIP = false;
 
   if ('documentPictureInPicture' in window) {
@@ -88,19 +97,57 @@ export function check({ document }) {
     logger.debug('PIP api not supported');
   }
 
-  return PIP && !!getVideoWrapper(document) && !!getPPTWrapper(document) && !!getHook(document);
+  return PIP && !!getVideoWrapper(document, elements) && !!getPPTWrapper(document) && !!getHook(document);
 }
 
 export async function load({ logger, document, elements, addButton }) {
   require('./style.less');
 
-  const $videoWrapper = getVideoWrapper(document);
+  const $videoWrapper = getVideoWrapper(document, elements);
   const $videoBtn = createButton();
   $videoBtn.onclick = () => {
     // Native handle
-    document.querySelector('#cmc_player_video').requestPictureInPicture();
+    const $video = elements?.player?.querySelector('#cmc_player_video') || document.querySelector('#cmc_player_video');
+    if (!$video) {
+      return;
+    }
+    if (document.pictureInPictureElement === $video) {
+      document.exitPictureInPicture();
+    } else {
+      $video.requestPictureInPicture();
+    }
   };
   $videoWrapper.insertBefore($videoBtn, $videoWrapper.lastChild);
+
+  if (elements?.type === 'interactivemeta') {
+    const $interactivePPTWrapper = getInteractivePPTWrapper(document);
+    if ('documentPictureInPicture' in window && $interactivePPTWrapper) {
+      const $pptBtn = createButton();
+      $pptBtn.onclick = async () => {
+        const $pptContainer = document.querySelector('#playWrapper .ppt-container');
+        if (!$pptContainer) {
+          return;
+        }
+        const pip = await openPIP();
+        if (!pip) {
+          return;
+        }
+        pip.document.body.className = 'pip-window pip-window-interactive';
+        pip.document.body.append($pptContainer);
+        pip.addEventListener('pagehide', () => {
+          const $playWrapper = document.querySelector('#playWrapper');
+          if ($playWrapper && $pptContainer) {
+            $playWrapper.insertBefore($pptContainer, $playWrapper.firstChild);
+            if (typeof elements.courseVue?.computeRatio === 'function') {
+              elements.courseVue.computeRatio();
+            }
+          }
+        });
+      };
+      $interactivePPTWrapper.appendChild($pptBtn);
+    }
+    return;
+  }
 
   let flag = false;
   let pip = null;
