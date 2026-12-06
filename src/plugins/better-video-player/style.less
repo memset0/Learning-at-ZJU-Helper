@@ -8,6 +8,8 @@
   order: -1;
   color: white;
   font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .mem-bvp-btn:hover {
@@ -26,5 +28,19 @@
     z-index: 114514 !important;
     width: 100% !important;
     height: 100% !important;
+  }
+
+  // 北教智云 (interactivemeta) 网页全屏
+  .container.flex-col #playWrapper {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 114514 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: #000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 }

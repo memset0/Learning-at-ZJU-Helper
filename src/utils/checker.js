@@ -1,9 +1,13 @@
-export function isVideoPage() {
+export function getVideoPageType() {
   if (location.host === 'classroom.zju.edu.cn' && location.pathname === '/livingroom') {
-    return true;
+    return 'classroom';
   }
-  if (location.host === 'interactivemeta.cmc.zju.edu.cn' && location.pathname === '/' && location.hash.startsWith('#/replay?')) {
-    return true;
+  if (location.host === 'interactivemeta.cmc.zju.edu.cn' && location.pathname === '/' && /^#\/replay(\?|$)/.test(location.hash)) {
+    return 'interactivemeta';
   }
-  return false;
+  return null;
+}
+
+export function isVideoPage() {
+  return getVideoPageType() !== null;
 }

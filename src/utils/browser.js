@@ -41,12 +41,22 @@ export async function printToPdf(options, html) {
 
 export function loadUrlQuery(search) {
   const query = {};
+  if (!search) {
+    return query;
+  }
   search
-    .slice(1)
+    .replace(/^\?/, '')
     .split('&')
     .forEach((item) => {
-      const [key, value] = item.split('=');
-      query[key] = value;
+      if (!item) {
+        return;
+      }
+      const idx = item.indexOf('=');
+      if (idx === -1) {
+        query[item] = '';
+      } else {
+        query[item.slice(0, idx)] = item.slice(idx + 1);
+      }
     });
   return query;
 }
